@@ -399,12 +399,14 @@ a{color:inherit;text-decoration:none;}
 @keyframes dataFlow { to { stroke-dashoffset: -18; } }
 
 .eco-node-g { cursor: pointer; outline: none; }
-.eco-node-circle { fill: var(--charcoal-2); stroke: var(--glass-border-hi); stroke-width: 1.5; transition: all .3s var(--ease); transform-box: fill-box; transform-origin: center center; }
+.eco-node-circle { fill: var(--charcoal-2); stroke: var(--glass-border-hi); stroke-width: 1.5; transition: all .3s var(--ease); transform-origin: 0px 0px; }
 .eco-node-g:hover .eco-node-circle, .eco-node-g.active .eco-node-circle { fill: #050505; stroke: var(--red-bright); filter: drop-shadow(0 0 15px var(--red-glow)); transform: scale(1.18); }
 .eco-node-label { fill: var(--text-mid); font-family: var(--font-mono); font-weight: 500; font-size: 11px; text-anchor: middle; pointer-events: none; transition: fill .3s; }
 .eco-node-g:hover .eco-node-label, .eco-node-g.active .eco-node-label { fill: var(--text-hi); text-shadow: 0 0 10px rgba(255,255,255,0.5); }
-.eco-node-icon { pointer-events: none; transition: transform .3s var(--ease), filter .3s var(--ease); transform-box: fill-box; transform-origin: center center; }
+.eco-node-icon { pointer-events: none; transition: transform .3s var(--ease), filter .3s var(--ease); transform-origin: 0px 0px; }
 .eco-node-g:hover .eco-node-icon, .eco-node-g.active .eco-node-icon { transform: scale(1.12); filter: drop-shadow(0 0 6px rgba(255,255,255,0.25)); }
+.eco-node-icon.eco-icon-invert { filter: invert(1); }
+.eco-node-g:hover .eco-node-icon.eco-icon-invert, .eco-node-g.active .eco-node-icon.eco-icon-invert { filter: invert(1) drop-shadow(0 0 6px rgba(255,255,255,0.25)); }
 
 .eco-panel { display: flex; flex-direction: column; justify-content: center; }
 .eco-panel-empty { color: var(--text-low); font-family: var(--font-mono); font-size: 14px; }
@@ -1092,6 +1094,13 @@ const DATA = {
   }
   function renderEcosystem(){
     svg.innerHTML = '';
+
+    const defs = svgEl('defs');
+    const clip = svgEl('clipPath', { id: 'eco-node-clip' });
+    clip.appendChild(svgEl('circle', { cx: 0, cy: 0, r: 22 }));
+    defs.appendChild(clip);
+    svg.appendChild(defs);
+
     const nodes = DATA.skills;
     const R = Math.min(W,H)/2 - 58;
     const pos = {};
@@ -1122,50 +1131,66 @@ const DATA = {
     
     let activeNode = null;
     const nodeEls = {};
+    const deviconBase = 'https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons';
+    const brandLogoUrls = {
+      linux: `${deviconBase}/linux/linux-original.svg`,
+      git: `${deviconBase}/git/git-original.svg`,
+      github: `${deviconBase}/github/github-original.svg`,
+      docker: `${deviconBase}/docker/docker-original.svg`,
+      kubernetes: `${deviconBase}/kubernetes/kubernetes-original.svg`,
+      terraform: `${deviconBase}/terraform/terraform-original.svg`,
+      azure: `${deviconBase}/azure/azure-original.svg`,
+      aws: `${deviconBase}/amazonwebservices/amazonwebservices-plain-wordmark.svg`,
+      cicd: `${deviconBase}/jenkins/jenkins-original.svg`,
+      grafana: `${deviconBase}/grafana/grafana-original.svg`
+    };
+    const inlineColoredLogos = {
+      ansible: `<circle cx="12" cy="12" r="10.5" fill="#EE0000"/><path d="M12.25 6.4L16.35 16.45L14.7 16.45L13.5 13.45L10.25 11.4L9.2 16.45L7.65 16.45L11.3 6.4H12.25ZM12.85 11.85L11.75 8.95L10.75 10.6L12.85 11.85Z" fill="#FFFFFF"/>`,
+      networking: `<circle cx="12" cy="12" r="9" fill="none" stroke="#38BDF8" stroke-width="1.6"/><ellipse cx="12" cy="12" rx="4.2" ry="9" fill="none" stroke="#0EA5E9" stroke-width="1.4"/><line x1="3.5" y1="9" x2="20.5" y2="9" stroke="#38BDF8" stroke-width="1.4"/><line x1="3.5" y1="15" x2="20.5" y2="15" stroke="#38BDF8" stroke-width="1.4"/><circle cx="17.5" cy="6.5" r="2.2" fill="#22C55E"/><circle cx="6.5" cy="17.5" r="2.2" fill="#22C55E"/>`
+    };
+    const iconSize = 26;
+    const halfIcon = iconSize / 2;
+
     nodes.forEach(n=>{
       const p = pos[n.id];
-      const g = svgEl('g', {class:'eco-node-g', tabindex:'0', 'aria-label':n.name});
+      const g = svgEl('g', {
+        class:'eco-node-g',
+        tabindex:'0',
+        'aria-label':n.name,
+        transform:`translate(${p.x}, ${p.y})`
+      });
       
-      const deviconBase = 'https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons';
-      const brandLogoUrls = {
-        linux: `${deviconBase}/linux/linux-original.svg`,
-        git: `${deviconBase}/git/git-original.svg`,
-        github: `${deviconBase}/github/github-original.svg`,
-        docker: `${deviconBase}/docker/docker-original.svg`,
-        kubernetes: `${deviconBase}/kubernetes/kubernetes-original.svg`,
-        terraform: `${deviconBase}/terraform/terraform-original.svg`,
-        azure: `${deviconBase}/azure/azure-original.svg`,
-        aws: `${deviconBase}/amazonwebservices/amazonwebservices-plain-wordmark.svg`,
-        grafana: `${deviconBase}/grafana/grafana-original.svg`
-      };
-      const inlineColoredLogos = {
-        ansible: `<circle cx="12" cy="12" r="10.5" fill="#EE0000"/><path d="M12.25 6.4L16.35 16.45L14.7 16.45L13.5 13.45L10.25 11.4L9.2 16.45L7.65 16.45L11.3 6.4H12.25ZM12.85 11.85L11.75 8.95L10.75 10.6L12.85 11.85Z" fill="#FFFFFF"/>`,
-        networking: `<circle cx="12" cy="12" r="9" fill="none" stroke="#38BDF8" stroke-width="1.6"/><ellipse cx="12" cy="12" rx="4.2" ry="9" fill="none" stroke="#0EA5E9" stroke-width="1.4"/><line x1="3.5" y1="9" x2="20.5" y2="9" stroke="#38BDF8" stroke-width="1.4"/><line x1="3.5" y1="15" x2="20.5" y2="15" stroke="#38BDF8" stroke-width="1.4"/><circle cx="17.5" cy="6.5" r="2.2" fill="#22C55E"/><circle cx="6.5" cy="17.5" r="2.2" fill="#22C55E"/>`,
-        cicd: `<defs><linearGradient id="cicd-grad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#38BDF8"/><stop offset="50%" stop-color="#A855F7"/><stop offset="100%" stop-color="#F97316"/></linearGradient></defs><path d="M7.5 8.2c-2.3 0-4.2 1.7-4.2 3.8s1.9 3.8 4.2 3.8c3 0 6-7.6 9-7.6 2.3 0 4.2 1.7 4.2 3.8s-1.9 3.8-4.2 3.8c-3 0-6-7.6-9-7.6z" fill="none" stroke="url(#cicd-grad)" stroke-width="2.3" stroke-linecap="round"/>`
-      };
-      const circle = svgEl('circle', {class:'eco-node-circle', cx:p.x, cy:p.y, r:26});
-      const label = svgEl('text', {class:'eco-node-label', x:p.x, y:p.y+44});
+      const circle = svgEl('circle', {class:'eco-node-circle', cx:0, cy:0, r:26});
+      const label = svgEl('text', {class:'eco-node-label', x:0, y:44});
       label.textContent = n.name;
       
       g.appendChild(circle);
+
+      const clipGroup = svgEl('g', { 'clip-path': 'url(#eco-node-clip)' });
+      const iconWrap = svgEl('g', {
+        class: n.id === 'github' ? 'eco-node-icon eco-icon-invert' : 'eco-node-icon'
+      });
+
       if(brandLogoUrls[n.id]){
-        const imgAttrs = {
-          class:'eco-node-icon',
+        const imgEl = svgEl('image', {
           href: brandLogoUrls[n.id],
-          x: p.x - 14,
-          y: p.y - 14,
-          width: 28,
-          height: 28,
+          x: -halfIcon,
+          y: -halfIcon,
+          width: iconSize,
+          height: iconSize,
           preserveAspectRatio: 'xMidYMid meet'
-        };
-        if(n.id === 'github') imgAttrs.style = 'filter: invert(1);';
-        const imgEl = svgEl('image', imgAttrs);
-        g.appendChild(imgEl);
+        });
+        iconWrap.appendChild(imgEl);
       } else {
-        const iconSvg = svgEl('svg', {class:'eco-node-icon', x:p.x-14, y:p.y-14, width:28, height:28, viewBox:'0 0 24 24'});
-        iconSvg.innerHTML = inlineColoredLogos[n.id] || `<circle cx="12" cy="12" r="5" fill="#FF4D4D"/>`;
-        g.appendChild(iconSvg);
+        const inlineGroup = svgEl('g', {
+          transform: `translate(${-halfIcon}, ${-halfIcon}) scale(${(iconSize / 24).toFixed(4)})`
+        });
+        inlineGroup.innerHTML = inlineColoredLogos[n.id] || `<circle cx="12" cy="12" r="5" fill="#FF4D4D"/>`;
+        iconWrap.appendChild(inlineGroup);
       }
+
+      clipGroup.appendChild(iconWrap);
+      g.appendChild(clipGroup);
       g.appendChild(label);
       svg.appendChild(g);
       nodeEls[n.id] = g;
