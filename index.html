@@ -937,7 +937,7 @@ const DATA = {
     $('#id-cta-resume').setAttribute('aria-disabled','true');
     $('#id-cta-resume').addEventListener('click', e=>{ e.preventDefault(); toast('Resume link not added yet'); });
   }
-  $('#footer-text').textContent = `${DATA.shortName} © ${new Date().getFullYear()} — Built with intent, deployed with Docker.`;
+  $('#footer-text').textContent = `${DATA.shortName} © ${new Date().getFullYear()} — Built with intent, deployed on Vercel.`;
 
   // Standard Links for external URLs (Mac Tooltip + Brand Icon style)
   const cl = $('#contact-links');

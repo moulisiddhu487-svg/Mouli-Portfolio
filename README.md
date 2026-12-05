@@ -29,7 +29,7 @@ My personal portfolio site — a single-file, cinematic scroll experience presen
 | Styling      | Custom CSS3 (no frameworks)             |
 | Interactivity| Vanilla JavaScript                      |
 | Typography   | Inter + Fira Code (Google Fonts)        |
-| Deployment   | Containerized with Docker & auto-deployed via Vercel |
+| Deployment   | Static hosting on Vercel, auto-deployed on push to `main` |
 
 ## Project Structure
 
@@ -59,7 +59,7 @@ npx serve .
 
 ## Deployment
 
-Containerized with Docker (`Built with intent, deployed with Docker`) and automatically deployed on push to `main`.
+Statically hosted on Vercel and automatically deployed on push to `main`.
 
 ## License
 
